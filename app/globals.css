@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-title: var(--font-garamond);
+  --font-sans: var(--font-jost);
+}
+
+@theme {
+  --color-linho: #f5f0e6;
+  --color-linho-2: #ece4d4;
+  --color-salvia: #dfe5d8;
+  --color-petroleo: #10302b;
+  --color-petroleo-2: #173f38;
+  --color-musgo: #2f5a4f;
+  --color-tinta: #132a26;
+  --color-tinta-2: #4a5c57;
+  --color-ouro: #c3a065;
+  --color-ouro-claro: #e2c992;
+  --color-ouro-e: #7d5d2a;
+  --color-zap: #1b7f44;
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-lento: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  background: var(--color-linho);
+  color: var(--color-tinta);
+}
+
+body {
+  background: var(--color-linho);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+  body { font-size: 18px; }
+}
+
+::selection { background: var(--color-ouro-claro); color: var(--color-petroleo); }
+
+:focus-visible {
+  outline: 2px solid var(--color-ouro);
+  outline-offset: 4px;
+}
+
+.font-title { letter-spacing: -0.01em; }
+
+/* Texto dourado com gradiente de folha metálica (estático: animar o fundo repinta o texto a cada quadro) */
+.folha-ouro {
+  background: linear-gradient(100deg, #b38b4d 0%, #e9d3a1 38%, #c3a065 55%, #f1e0b8 70%, #b38b4d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Rótulo em caixa alta com fio dourado */
+.rotulo { display: flex; align-items: center; gap: 0.85rem; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; }
+.rotulo::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; opacity: 0.7; }
+
+/* ---------- Entradas com a rolagem ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 1s var(--ease-suave), transform 1s var(--ease-suave);
+  transition-delay: calc(var(--i, 0) * 100ms);
+}
+.reveal[data-in] { opacity: 1; transform: none; }
+.reveal-fade { transform: none; }
+
+/* Título: as linhas saem de trás de uma máscara */
+.linhas .l { display: block; overflow: hidden; padding: 0.12em 0 0.08em; margin: -0.12em 0 -0.08em; }
+.linhas .l > span { display: inline-block; transform: translateY(105%); transition: transform 1.1s var(--ease-suave); transition-delay: calc(var(--w, 0) * 110ms + 100ms); }
+.linhas[data-in] .l > span { transform: none; }
+
+/* Topo: entrada só com CSS (aparece antes do JavaScript) */
+.ja .reveal { opacity: 1; transform: none; animation: surge 1.1s var(--ease-suave) backwards; animation-delay: calc(var(--i, 0) * 110ms + 500ms); }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+.reveal.desliza { opacity: 1; }
+.ja .reveal.desliza { animation-name: desliza; }
+@keyframes desliza { from { transform: translateY(26px); } }
+.ja .linhas .l > span { transform: none; animation: linha 1.2s var(--ease-suave) backwards; animation-delay: calc(var(--w, 0) * 120ms + 250ms); }
+@keyframes linha { from { transform: translateY(105%); } }
+
+/* ---------- Relevo do topo ---------- */
+.curva { stroke-dasharray: 1; stroke-dashoffset: 1; animation: traca 2.6s var(--ease-lento) forwards; animation-delay: calc(var(--c, 0) * 120ms + 200ms); }
+@keyframes traca { to { stroke-dashoffset: 0; } }
+.sol { transform-box: fill-box; transform-origin: center; animation: nasce 2.8s var(--ease-suave) 0.9s backwards; }
+@keyframes nasce { from { transform: translateY(70%); opacity: 0; } }
+.respira { animation: respira 9s ease-in-out infinite; }
+@keyframes respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---------- Manifesto que acende com a rolagem ---------- */
+.manifesto .w.text-ouro-e { --min: 0.8; }
+.manifesto .w { --min: 0.55; opacity: clamp(var(--min), calc((var(--p, 1) * (var(--n) + 2) - var(--w)) * 0.6 + var(--min)), 1); transition: opacity 0.25s linear; }
+
+/* ---------- Roda Viver ---------- */
+.nivel { transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.35s var(--ease-suave); }
+.nivel:active { transform: scale(0.92); }
+.entra { animation: entra 0.6s var(--ease-suave) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Índice de especialidades ---------- */
+.sanfona { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease-suave); }
+.sanfona.aberta { grid-template-rows: 1fr; }
+.sanfona > div { overflow: hidden; }
+.indice-linha { position: relative; }
+.indice-linha::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--color-ouro-e); transform: scaleX(0); transform-origin: left; transition: transform 0.8s var(--ease-suave); }
+.indice-linha:hover::after, .indice-linha.ativa::after { transform: scaleX(1); }
+
+/* ---------- Arcos da equipe ---------- */
+.arco { border-radius: 999px 999px 4px 4px; }
+.arco-card .arco-dentro { transition: transform 0.9s var(--ease-suave); }
+.arco-card:hover .arco-dentro { transform: scale(1.05); }
+.trilho { scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.trilho::-webkit-scrollbar { display: none; }
+.trilho > * { scroll-snap-align: start; }
+
+/* ---------- Linha do tempo que se traça ---------- */
+.tempo-fio { transform: scaleX(var(--p, 1)); transform-origin: left; }
+@media (max-width: 767px) { .tempo-fio { transform: scaleY(var(--p, 1)); transform-origin: top; } }
+.marco-ponto { transition: background-color 0.5s, transform 0.6s var(--ease-suave); }
+[data-in] .marco-ponto { background-color: var(--color-ouro); transform: scale(1.15); }
+
+/* ---------- Menu do celular ---------- */
+.folha { clip-path: inset(0 0 100% 0); transition: clip-path 0.7s var(--ease-suave); }
+.folha.aberta { clip-path: inset(0 0 0 0); }
+.menu-link { opacity: 0; transform: translateY(14px); transition: opacity 0.5s var(--ease-suave), transform 0.5s var(--ease-suave); transition-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.folha.aberta .menu-link { opacity: 1; transform: none; }
+
+/* ---------- Botão flutuante ---------- */
+.anel::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; border: 1px solid var(--color-ouro); animation: anel 2.8s ease-out infinite; }
+@keyframes anel { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.45); opacity: 0; } }
+.balao { animation: balao 0.6s var(--ease-suave) both; }
+@keyframes balao { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal, .linhas .l > span, .menu-link { opacity: 1; transform: none; }
+  .curva { stroke-dashoffset: 0; }
+  .manifesto .w { opacity: 1; }
+  .tempo-fio { transform: none; }
+}
